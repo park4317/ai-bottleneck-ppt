@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 메가트렌드와 숏티지 투자 전략 | RISE ETF</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --kb-yellow: #FFD600;
+            --bg-deep: #0a0f1e;
+            --bg-card: rgba(20, 30, 55, 0.85);
+            --border-dim: rgba(255,255,255,0.07);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: var(--bg-deep);
+            color: #f0f4ff;
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+            user-select: none;
+        }
+
+        /* ── Background subtle grid ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Ambient glow orbs ── */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.35;
+            transition: all 1.5s ease;
+        }
+        .orb-1 { width: 600px; height: 600px; background: #1e3a8a; top: -200px; left: -100px; }
+        .orb-2 { width: 500px; height: 500px; background: #7c3aed; bottom: -150px; right: -100px; }
+        .orb-3 { width: 300px; height: 300px; background: #b45309; top: 40%; left: 50%; transform: translateX(-50%); opacity: 0.15; }
+
+        /* ── Layout ── */
+        .stage {
+            position: relative;
+            z-index: 1;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── Top bar ── */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 32px;
+            border-bottom: 1px solid var(--border-dim);
+            background: rgba(10,15,30,0.6);
+            backdrop-filter: blur(20px);
+            flex-shrink: 0;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-badge {
+            background: var(--kb-yellow);
+            color: #0a0f1e;
+            font-weight: 800;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            letter-spacing: 0.05em;
+        }
+        .top-title {
+            font-size: 13px;
+            color: rgba(255,255,255,0.5);
+            font-weight: 400;
+            letter-spacing: 0.02em;
+        }
+        .slide-counter {
+            font-size: 13px;
+            color: rgba(255,255,255,0.35);
+            font-variant-numeric: tabular-nums;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .counter-current {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--kb-yellow);
+            line-height: 1;
+        }
+        .counter-sep { color: rgba(255,255,255,0.2); }
+        .counter-total { font-size: 14px; color: rgba(255,255,255,0.3); }
+
+        /* ── Main viewport ── */
+        .viewport {
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        /* ── Slides track ── */
+        .slides-track {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.55s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+
+        /* ── Individual slide ── */
+        .slide {
+            flex-shrink: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 48px;
+        }
+
+        /* ── INTRO SLIDE ── */
+        .slide-intro .inner {
+            text-align: center;
+            max-width: 760px;
+        }
+        .slide-intro .tag {
+            display: inline-block;
+            border: 1px solid rgba(96,165,250,0.4);
+            color: #60a5fa;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 6px 18px;
+            border-radius: 100px;
+            margin-bottom: 28px;
+        }
+        .slide-intro h1 {
+            font-size: clamp(32px, 4vw, 54px);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 20px;
+        }
+        .slide-intro h1 em {
+            font-style: normal;
+            color: var(--kb-yellow);
+        }
+        .slide-intro .sub {
+            font-size: 16px;
+            color: rgba(255,255,255,0.45);
+            line-height: 1.7;
+            margin-bottom: 48px;
+        }
+        .hint-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 100px;
+            padding: 10px 22px;
+            font-size: 13px;
+            color: rgba(255,255,255,0.5);
+            animation: pulse-hint 2.5s ease-in-out infinite;
+        }
+        .hint-arrow {
+            font-size: 18px;
+            animation: arrow-bounce 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse-hint {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+        @keyframes arrow-bounce {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(4px); }
+        }
+
+        /* ── PHASE SLIDES ── */
+        .slide-phase .inner {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            width: 100%;
+            max-width: 1100px;
+            align-items: center;
+        }
+        .phase-visual {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            aspect-ratio: 16/10;
+        }
+        .phase-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .phase-visual .img-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(10,15,30,0.2) 0%, rgba(10,15,30,0.6) 100%);
+        }
+        .phase-visual .phase-badge {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 5px 14px;
+            border-radius: 100px;
+            backdrop-filter: blur(8px);
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .phase-number-large {
+            position: absolute;
+            bottom: 16px;
+            right: 20px;
+            font-size: 80px;
+            font-weight: 900;
+            line-height: 1;
+            opacity: 0.12;
+            color: #fff;
+            pointer-events: none;
+        }
+
+        .phase-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .phase-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .phase-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            opacity: 0.7;
+        }
+        .phase-num-tag {
+            font-size: 11px;
+            color: rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.05);
+            padding: 3px 10px;
+            border-radius: 100px;
+        }
+        .phase-title {
+            font-size: clamp(26px, 3vw, 38px);
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+        }
+        .phase-desc {
+            font-size: 15px;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.75;
+        }
+        .phase-desc strong {
+            color: rgba(255,255,255,0.9);
+            font-weight: 600;
+        }
+        .phase-divider {
+            height: 1px;
+            background: linear-gradient(to right, rgba(255,255,255,0.1), transparent);
+        }
+        .keyword-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .chip {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 5px 14px;
+            border-radius: 100px;
+            border: 1px solid;
+            opacity: 0.85;
+        }
+
+        /* ── CONCLUSION SLIDE ── */
+        .slide-conclusion .inner {
+            text-align: center;
+            max-width: 800px;
+        }
+        .conclusion-icon {
+            font-size: 48px;
+            margin-bottom: 24px;
+            display: block;
+        }
+        .slide-conclusion h2 {
+            font-size: clamp(28px, 3.5vw, 46px);
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            margin-bottom: 20px;
+        }
+        .slide-conclusion h2 em {
+            font-style: normal;
+            color: var(--kb-yellow);
+        }
+        .slide-conclusion .conclusion-body {
+            font-size: 17px;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.75;
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+        .conclusion-body strong { color: rgba(255,255,255,0.9); }
+        .conclusion-line {
+            width: 80px;
+            height: 3px;
+            background: var(--kb-yellow);
+            margin: 0 auto 40px;
+            border-radius: 2px;
+        }
+
+        /* ── Bottom nav ── */
+        .bottom-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 32px;
+            border-top: 1px solid var(--border-dim);
+            background: rgba(10,15,30,0.6);
+            backdrop-filter: blur(20px);
+            flex-shrink: 0;
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.6);
+            padding: 9px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Pretendard', sans-serif;
+        }
+        .nav-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+        .nav-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+        .nav-btn.primary {
+            background: var(--kb-yellow);
+            border-color: var(--kb-yellow);
+            color: #0a0f1e;
+            font-weight: 700;
+        }
+        .nav-btn.primary:hover { background: #ffe033; }
+
+        .progress-area {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+            justify-content: center;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .progress-track {
+            flex: 1;
+            height: 3px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--kb-yellow);
+            border-radius: 2px;
+            transition: width 0.4s ease;
+        }
+        .progress-label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.25);
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .fs-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.4);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            line-height: 1;
+        }
+        .fs-btn:hover { color: #fff; border-color: rgba(255,255,255,0.3); }
+
+        /* ── Dot pagination ── */
+        .dot-nav {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            padding: 0;
+        }
+        .dot.active {
+            background: var(--kb-yellow);
+            width: 20px;
+            border-radius: 3px;
+        }
+        .dot:hover { background: rgba(255,255,255,0.4); }
+
+        /* ── Slide enter animation ── */
+        .slide-active .inner {
+            animation: slideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Keyboard hint ── */
+        .kbd-hint {
+            font-size: 11px;
+            color: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .kbd {
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 4px;
+            padding: 2px 7px;
+            font-size: 11px;
+        }
+
+        /* ── Fullscreen styles ── */
+        :fullscreen body, :-webkit-full-screen body { overflow: hidden; }
+    </style>
+</head>
+<body>
+
+<div class="orb orb-1" id="orb1"></div>
+<div class="orb orb-2" id="orb2"></div>
+<div class="orb orb-3"></div>
+
+<div class="stage">
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="logo-area">
+            <span class="logo-badge">RISE ETF</span>
+            <span class="top-title">AI 메가트렌드 & 숏티지 투자 전략</span>
+        </div>
+        <div class="slide-counter">
+            <span class="counter-current" id="counterCurrent">1</span>
+            <span class="counter-sep">/</span>
+            <span class="counter-total" id="counterTotal">12</span>
+        </div>
+    </div>
+
+    <!-- Viewport -->
+    <div class="viewport">
+        <div class="slides-track" id="slidesTrack">
+
+            <!-- ── SLIDE 0: Intro ── -->
+            <div class="slide slide-intro slide-active" data-slide="0">
+                <div class="inner">
+                    <div class="tag">ETF Strategy &amp; Product Insight</div>
+                    <h1>AI 메가트렌드 진화와<br><em>병목(Bottleneck)</em> 투자 전략</h1>
+                    <p class="sub">
+                        시장은 언제나 결핍(Shortage)에서 기회를 발견합니다.<br>
+                        소프트웨어의 혁신이 촉발하는 10단계 연쇄 숏티지를 확인하세요.
+                    </p>
+                    <div class="hint-pill">
+                        <span>→ 키보드 화살표 또는 아래 버튼으로 진행</span>
+                        <span class="hint-arrow">→</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── SLIDE 1: ChatGPT ── -->
+            <div class="slide slide-phase" data-slide="1">
+                <div class="inner">
+                    <div class="phase-visual">
+                        <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80" alt="ChatGPT" draggable="false" onerror="this.style.background='#1e3a8a'">
+                        <div class="img-overlay"></div>
+                        <div class="phase-badge" style="color:#60a5fa; border-color:rgba(96,165,250,0.3)">Phase 1 · The Spark</div>
+                        <div class="phase-number-large">01</div>
+                    </div>
+                    <div class="phase-content">
+                        <div class="phase-meta">
+                            <span class="phase-label" style="color:#60a5fa">ChatGPT 등장</span>
+                            <span class="phase-num-tag">2022–2023</span>
+                        </div>
+                        <div class="phase-title">생성형 AI<br>시대의 개막</div>
+                        <div class="phase-divider"></div>
+                        <p class="phase-desc">대중이 AI의 잠재력을 직접 체감하는 역사적 전환점. <strong>막대한 자본과 관심이 AI 시장으로 집중</strong>되며 투자 사이클의 기폭제가 됨.</p>
+                        <div class="keyword-chips">
+                            <span class="chip" style="color:#60a5fa; border-color:rgba(96,165,250,0.3)">생성형 AI</span>
+                            <span class="chip" style="color:#60a5fa; border-color:rgba(96,165,250,0.3)">LLM</span>
+                            <span class="chip" style="color:#60a5fa; border-color:rgba(96,165,250,0.3)">AI 대중화</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── SLIDE 2: Nvidia ── -->
+            <div class="slide slide-phase" data-slide="2">
+                <div class="inner">
+                    <div class="phase-visual">
+                        <img src="https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=800&q=80" alt="Nvidia GPU" draggable="false" onerror="this.style.background='#1e3a5f'">
+                        <div class="img-overlay"></div>
+                        <div class="phase-badge" style="color:#38bdf8; border-color:rgba(56,189,248,0.3)">Phase 2 · Hardware Proof</div>
+                        <div class="phase-number-large">02</div>
+                    </div>
+                    <div class="phase-content">
+                        <div class="phase-meta">
+                            <span class="phase-label" style="color:#38bdf8">엔비디아 재발견</span>
+                            <span class="phase-num-tag">2023</span>
+                        </div>
+                        <div class="phase-title">GPU 패권과<br>'곡괭이론' 대두</div>
+                        <div class="phase-divider"></div>
+                        <p class="phase-desc">AI 연산에 필수적인 GPU의 압도적 지배력 확인. <strong>골드러시의 곡괭이를 파는 자가 승리</strong>하는 공식이 적용되며 Nvidia, 시총 1위 도약.</p>
+                        <div class="keyword-chips">
+                            <span class="chip" style="color:#38bdf8; border-color:rgba(56,189,248,0.3)">GPU 숏티지</span>
+                            <span class="chip" style="color:#38bdf8; border-color:rgba(56,189,248,0.3)">HBM</span>
+                            <span class="chip" style="color:#38bdf8; border-color:rgba(56,189,248,0.3)">AI 반도체</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── SLIDE 3: DeepSeek ── -->
+            <div class="slide slide-phase" data-slide="3">
+                <div class="inner">
+                    <div class="phase-visual">
+                        <img src="https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&w=800&q=80" alt="DeepSeek" draggable="false" onerror="this.style.background='#2d1b69'">
+                        <div class="img-overlay"></div>
+                        <div class="phase-badge" style="color:#a78bfa; border-color:rgba(167,139,250,0.3)">Phase 3 · Cost Disruption</div>
+                        <div class="phase-number-large">03</div>
+                    </div>
+                    <div class="phase-content">
+                        <div class="phase-meta">
+                            <span class="phase-label" style="color:#a78bfa">DeepSeek 등장</span>
+                            <span class="phase-num-tag">2025.1</span>
+                        </div>
+                        <div class="phase-title">오픈소스와<br>효율성의 충격</div>
+                        <div class="phase-divider"></div>
+                        <p class="phase-desc">고비용 구조 탈피. <strong>더 적은 파라미터와 자원으로 동등한 성능</strong>을 구현. AI 비용 구조를 뒤흔든 패러다임 전환.</p>
+                        <div class="keyword-chips">
+                            <span class="chip" style="color:#a78bfa; border-color:rgba(167,139,250,0.3)">오픈소스</span>
+                            <span class="chip" style="color:#a78bfa; border-color:rgba(167,139,250,0.3)">MoE 구조</span>
+                            <span class="chip" style="color:#a78bfa; border-color:rgba(167,139,250,0.3)">비용 효율</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── SLIDE 4: Jevons ── -->
+            <div class="slide slide-phase" data-slide="4">
+                <div class="inner">
+                    <div class="phase-visual">
+                        <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=800&q=80" alt="Jevons" draggable="false" onerror="this.style.background='#3b1f6b'">
+                        <div class="img-overlay"></div>
+                        <div class="phase-badge" style="color:#c084fc; border-color:rgba(192,132,252,0.3)">Phase 4 · Paradoxical Demand</div>
+                        <div class="phase-number-large">04</div>
+                    </div>
+                    <div class="phase-content">
+                        <div class="phase-meta">
+                            <span class="phase-label" style="color:#c084fc">제본스의 역설</span>
+                            <span class="phase-num-tag">Key Insight</span>
+                        </div>
+                        <div class="phase-title">비용 하락 →<br>수요 폭발 역설</div>
+                        <div class="phase-divider"></div>
+                        <p class="phase-desc">DeepSeek으로 AI 추론 비용이 하락하자, 수요가 기하급수적으로 폭발. <strong>자원 효율이 높아질수록 총 소비량은 오히려 증가</strong>하는 역설.</p>
+                        <div class="keyword-chips">
+                            <span class="chip" style="color:#c084fc; border-color:rgba(192,132,252,0.3)">Jevons Paradox</span>
+                            <span class="chip" style="color:#c084fc; border-color:rgba(192,132,252,0.3)">수요 가속</span>
+                            <span class="chip" style="color:#c084fc; border-color:rgba(192,132,252,0.3)">인프라 투자 재개</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── SLIDE 5: Energy ── -->
+            <div class="slide slide-phase" data-slide="5">
+                <div class="inner">
+                    <div class="phase-visual">
+                        <img src="https://images.unsplash.com/photo-1513828583688-c52646db42da?auto=format&fit=crop&w=800&q=80" alt="Energy" draggable="false" onerror="this.style.background='#431407'">
+                        <div class="img-overlay"></div>
+                        <div class="phase-badge" style="color:#fb923c; border-color:rgba(251,146,60,0.3)">Phase 5 · Energy Bottleneck</div>
+                        <div class="phase-number-large">05</div>
+                    </div>
+                    <div class="phase-content">
+                        <div class="phase-meta">
+                            <span class="phase-label" style="color:#fb923c">전력 숏티지</span>
+                            <span class="phase-num-tag">원전/SMR</span>
+                        </div>
+                        <div class="phase-title">데이터센터<br>전력난과 원전</div>
+                        <div class="phase-divider"></div>
+                        <p class="phase-desc">폭발적 AI 연산 수요가 불러온 물리적 한계. <strong>데이터센터 전력난 해결을 위한 원전/SMR 및 전력 설비주 급등</strong>. AI가 에너지 시장을 흔들다.</p>
+                        <div class="keyword-chips">
+                            <span class="chip" style="color:#fb923c; border-color:rgba(251,146,60,0.3)">SMR</span>
+                            <span class="chip" style="color:#fb923c; border-color:rgba(251,146,60,0.3)">원전</span>
+                            <span class="chip" style="color:#fb923c; border-color:rgba(251,146,60,0.3)">전력 인프라</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── SLIDE 6: Space ── -->
+            <div class="slide slide-phase" data-slide="6">
+                <div class="inner">
+                    <div class="phase-visual">
+                        <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80" alt="Space" draggable="false" onerror="this.style.background='#1a2744'">
+                        <div class="img-overlay"></div>
+                        <div class="phase-badge" style="color:#fdba74; border-color:rgba(253,186,116,0.3)">Phase 6 · Infra & Connectivity</div>
+                        <div class="phase-number-large">06</div>
+                    </div>
+                    <div class="phase-content">
+                        <div class="phase-meta">
+                            <span class="phase-label" style="color:#fdba74">연결성 확대</span>
+                            <span class="phase-num-tag">우주/방산</span>
+                        </div>
+                        <div class="phase-title">분산 데이터센터와<br>우주 통신</div>
+                        <div class="phase-divider"></div>
+                        <p class="phase-desc">전력 제약으로 데이터센터가 오지로 분산됨. <strong>저궤도 위성 통신(우주)과 국가 AI 주권용 방산/보안</strong> 중요성 부각.</p>
+                        <div class="keyword-chips">
+                            <span class="chip" style="color:#fdba74; border-color:rgba(253,186,116,0.3)">LEO 위성</span>
+                            <span class="chip" style="color:#fdba74; border-color:rgba(253,186,116,0.3)">방산</span>
+                            <span class="chip" style="color:#fdba74; border-color:rgba(253,186,116,0.3)">AI 주권</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── SLIDE 7: Robotics ── -->
+            <div class="slide slide-phase" data-slide="7">
+                <div class="inner">
+                    <div class="phase-visual">
+                        <img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=800&q=80" alt="Robotics" draggable="false" onerror="this.style.background='#052e16'">
+                        <div class="img-overlay"></div>
+                        <div class="phase-badge" style="color:#4ade80; border-color:rgba(74,222,128,0.3)">Phase 7 · Physical AI</div>
+                        <div class="phase-number-large">07</div>
+                    </div>
+                    <div class="phase-content">
+                        <div class="phase-meta">
+                            <span class="phase-label" style="color:#4ade80">로봇주 상승</span>
+                            <span class="phase-num-tag">2026 CES</span>
+                        </div>
+                        <div class="phase-title">AI, 현실 세계로<br>휴머노이드 혁명</div>
+                        <div class="phase-divider"></div>
+                        <p class="phase-desc">소프트웨어에 머물던 AI가 현실 세계로 진출. <strong>시각과 판단 능력을 갖춘 휴머노이드 및 산업용 로봇</strong>으로 물리적 혁명 시작.</p>
+                        <div class="keyword-chips">
+                            <span class="chip" style="color:#4ade80; border-color:rgba(74,222,128,0.3)">휴머노이드</span>
+                            <span class="chip" style="color:#4ade80; border-color:rgba(74,222,128,0.3)">Physical AI</span>
+                            <span class="chip" style="color:#4ade80; border-color:rgba(74,222,128,0.3)">산업 자동화</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── SLIDE 8: Memory ── -->
+            <div class="slide slide-phase" data-slide="8">
+                <div class="inner">
+                    <div class="phase-visual">
+                        <img src="https://images.unsplash.com/photo-1562976540-1502f0144246?auto=format&fit=crop&w=800&q=80" alt="Memory" draggable="false" onerror="this.style.background='#0c2340'">
+                        <div class="img-overlay"></div>
+                        <div class="phase-badge" style="color:#2dd4bf; border-color:rgba(45,212,191,0.3)">Phase 8 · Memory Supercycle</div>
+                        <div class="phase-number-large">08</div>
+                    </div>
+                    <div class="phase-content">
+                        <div class="phase-meta">
+                            <span class="phase-label" style="color:#2dd4bf">D램 폭등</span>
+                            <span class="phase-num-tag">삼성전자·SK하이닉스</span>
+                        </div>
+                        <div class="phase-title">메모리 수퍼사이클<br>On-device AI</div>
+                        <div class="phase-divider"></div>
+                        <p class="phase-desc">로봇, AI 스마트폰 확산으로 기기단 메모리 탑재량 급증. <strong>HBM에 이은 레거시/저전력 D램의 강력한 수요 폭발</strong>.</p>
+                        <div class="keyword-chips">
+                            <span class="chip" style="color:#2dd4bf; border-color:rgba(45,212,191,0.3)">D램 수퍼사이클</span>
+                            <span class="chip" style="color:#2dd4bf; border-color:rgba(45,212,191,0.3)">LPDDR</span>
+                            <span class="chip" style="color:#2dd4bf; border-color:rgba(45,212,191,0.3)">On-device AI</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── SLIDE 9: AI Agent ── -->
+            <div class="slide slide-phase" data-slide="9">
+                <div class="inner">
+                    <div class="phase-visual">
+                        <img src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=800&q=80" alt="AI Agent" draggable="false" onerror="this.style.background='#2d0043'">
+                        <div class="img-overlay"></div>
+                        <div class="phase-badge" style="color:#f472b6; border-color:rgba(244,114,182,0.3)">Phase 9 · Software Evolution</div>
+                        <div class="phase-number-large">09</div>
+                    </div>
+                    <div class="phase-content">
+                        <div class="phase-meta">
+                            <span class="phase-label" style="color:#f472b6">AI Agent</span>
+                            <span class="phase-num-tag">Inference 시대</span>
+                        </div>
+                        <div class="phase-title">스스로 계획·실행<br>에이전트 시대</div>
+                        <div class="phase-divider"></div>
+                        <p class="phase-desc">단순 대답을 넘어 <strong>스스로 계획하고 실행하는 에이전트</strong> 시대 진입. 연산의 중심이 압도적 규모의 '추론(Inference)'으로 완전히 이동.</p>
+                        <div class="keyword-chips">
+                            <span class="chip" style="color:#f472b6; border-color:rgba(244,114,182,0.3)">AI Agent</span>
+                            <span class="chip" style="color:#f472b6; border-color:rgba(244,114,182,0.3)">Inference</span>
+                            <span class="chip" style="color:#f472b6; border-color:rgba(244,114,182,0.3)">추론 칩</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── SLIDE 10: Optical ── -->
+            <div class="slide slide-phase" data-slide="10">
+                <div class="inner">
+                    <div class="phase-visual">
+                        <img src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=800&q=80" alt="Fiber Optics" draggable="false" onerror="this.style.background='#1a0030'">
+                        <div class="img-overlay"></div>
+                        <div class="phase-badge" style="color:#fb7185; border-color:rgba(251,113,133,0.3)">Phase 10 · Next Bottleneck</div>
+                        <div class="phase-number-large">10</div>
+                    </div>
+                    <div class="phase-content">
+                        <div class="phase-meta">
+                            <span class="phase-label" style="color:#fb7185">광모듈 전환</span>
+                            <span class="phase-num-tag">HBF · 실리콘 포토닉스</span>
+                        </div>
+                        <div class="phase-title">Next 숏티지<br>데이터 병목 해결</div>
+                        <div class="phase-divider"></div>
+                        <p class="phase-desc">추론 폭발로 인한 데이터 병목 해결을 위해 <strong>칩 간 연결(HBF)과 실리콘 포토닉스(광모듈)</strong>이 핵심 숏티지로 부상.</p>
+                        <div class="keyword-chips">
+                            <span class="chip" style="color:#fb7185; border-color:rgba(251,113,133,0.3)">HBF</span>
+                            <span class="chip" style="color:#fb7185; border-color:rgba(251,113,133,0.3)">광모듈</span>
+                            <span class="chip" style="color:#fb7185; border-color:rgba(251,113,133,0.3)">실리콘 포토닉스</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── SLIDE 11: Conclusion ── -->
+            <div class="slide slide-conclusion" data-slide="11">
+                <div class="inner">
+                    <span class="conclusion-icon">⚡</span>
+                    <div class="conclusion-line"></div>
+                    <h2>시장은 <em>숏티지 병목</em>에서<br>투자 기회를 발견한다</h2>
+                    <p class="conclusion-body">
+                        투자 전략의 핵심은 단순한 테마 추종이 아닌,<br>
+                        <strong>수요와 공급의 법칙에 따라<br>다음 병목이 발생할 지점을 선점</strong>하는 것입니다.
+                    </p>
+                    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:8px;">
+                        <span class="chip" style="font-size:12px; color:#FFD600; border-color:rgba(255,214,0,0.3); padding:8px 18px">RISE AI반도체TOP10</span>
+                        <span class="chip" style="font-size:12px; color:#FFD600; border-color:rgba(255,214,0,0.3); padding:8px 18px">RISE AI전력인프라</span>
+                        <span class="chip" style="font-size:12px; color:#FFD600; border-color:rgba(255,214,0,0.3); padding:8px 18px">RISE 글로벌HBF&NAND</span>
+                        <span class="chip" style="font-size:12px; color:#FFD600; border-color:rgba(255,214,0,0.3); padding:8px 18px">RISE 코리아전략산업액티브</span>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /slides-track -->
+    </div><!-- /viewport -->
+
+    <!-- Bottom Bar -->
+    <div class="bottom-bar">
+        <div class="nav-buttons">
+            <button class="nav-btn" id="btnPrev" onclick="navigate(-1)" disabled>← 이전</button>
+            <button class="nav-btn primary" id="btnNext" onclick="navigate(1)">다음 →</button>
+        </div>
+
+        <div class="progress-area">
+            <span class="progress-label" id="progressLabel">0%</span>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill" style="width:0%"></div>
+            </div>
+            <div class="dot-nav" id="dotNav"></div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:12px;">
+            <div class="kbd-hint">
+                <span class="kbd">←</span><span class="kbd">→</span> 이동
+                &nbsp;
+                <span class="kbd">F</span> 전체화면
+            </div>
+            <button class="fs-btn" onclick="toggleFullscreen()" title="전체화면">⛶</button>
+        </div>
+    </div>
+
+</div><!-- /stage -->
+
+<script>
+    const TOTAL = 12;
+    let current = 0;
+    const track = document.getElementById('slidesTrack');
+    const slides = document.querySelectorAll('.slide');
+
+    // Build dot nav
+    const dotNav = document.getElementById('dotNav');
+    for (let i = 0; i < TOTAL; i++) {
+        const d = document.createElement('button');
+        d.className = 'dot' + (i === 0 ? ' active' : '');
+        d.onclick = () => goTo(i);
+        dotNav.appendChild(d);
+    }
+
+    function goTo(n) {
+        if (n < 0 || n >= TOTAL) return;
+        slides[current].classList.remove('slide-active');
+        current = n;
+        slides[current].classList.add('slide-active');
+
+        track.style.transform = `translateX(-${current * 100}%)`;
+
+        // Counter
+        document.getElementById('counterCurrent').textContent = current + 1;
+        document.getElementById('counterTotal').textContent = TOTAL;
+
+        // Progress
+        const pct = Math.round((current / (TOTAL - 1)) * 100);
+        document.getElementById('progressFill').style.width = pct + '%';
+        document.getElementById('progressLabel').textContent = pct + '%';
+
+        // Dots
+        document.querySelectorAll('.dot').forEach((d, i) => {
+            d.classList.toggle('active', i === current);
+        });
+
+        // Buttons
+        document.getElementById('btnPrev').disabled = current === 0;
+        document.getElementById('btnNext').disabled = current === TOTAL - 1;
+        document.getElementById('btnNext').textContent = current === TOTAL - 1 ? '완료 ✓' : '다음 →';
+
+        // Orb color shift based on slide
+        const colors = [
+            ['#1e3a8a','#7c3aed'],
+            ['#1e4080','#1e40af'],
+            ['#1e3a8a','#0c4a6e'],
+            ['#3b1f6b','#7c3aed'],
+            ['#4a1080','#7c2aed'],
+            ['#783010','#b45309'],
+            ['#1a2744','#1e3a6b'],
+            ['#052e16','#14532d'],
+            ['#0c2340','#0e4070'],
+            ['#2d0043','#7c1060'],
+            ['#1a0030','#6b1050'],
+            ['#1a1000','#7c5a00'],
+        ];
+        if (colors[current]) {
+            document.getElementById('orb1').style.background = colors[current][0];
+            document.getElementById('orb2').style.background = colors[current][1];
+        }
+    }
+
+    function navigate(dir) { goTo(current + dir); }
+
+    // Keyboard
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+            e.preventDefault(); navigate(1);
+        }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault(); navigate(-1);
+        }
+        if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+        if (e.key === 'Home') goTo(0);
+        if (e.key === 'End') goTo(TOTAL - 1);
+    });
+
+    // Touch/swipe
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+    document.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 50) navigate(dx < 0 ? 1 : -1);
+    });
+
+    // Fullscreen
+    function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+            document.exitFullscreen();
+        }
+    }
+
+    // Init
+    goTo(0);
+</script>
+</body>
+</html>
